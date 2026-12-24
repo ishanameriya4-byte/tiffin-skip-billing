@@ -1,0 +1,26 @@
+<%@ page contentType="text/html;charset=UTF-8" import="tiffin.*, java.util.*, java.time.*, java.time.format.*" %>
+<%
+  User user = (User) request.getAttribute("user");
+  String csrf = "<input type=\"hidden\" name=\"csrf\" value=\"" + session.getAttribute("csrf") + "\">";
+  DateTimeFormatter DAY = DateTimeFormatter.ofPattern("EEE, d MMM yyyy", Locale.ENGLISH);
+  String message = (String) session.getAttribute("message");
+  session.removeAttribute("message");
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tiffin Skip and Billing</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+<header>
+  <strong>Tiffin Skip and Billing</strong>
+  <% if (user != null) { %>
+  <form method="post" action="/logout"><%= csrf %><button class="plain">Log out (<%= Web.escape(user.name()) %>)</button></form>
+  <% } %>
+</header>
+<main>
+<% if (message != null) { %><p class="message" role="status"><%= Web.escape(message) %></p><% } %>
