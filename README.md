@@ -17,7 +17,7 @@ A web app for a tiffin provider and their customers. Customers skip meals they d
 
 Bill = meals served × price per meal.
 
-A day counts as served if the customer was active, didn't skip it, and the cut-off time has passed. So the bill for the current month grows day by day.
+A day counts as served if the customer was active, didn't skip it, and the cut-off time has passed. So the bill for the current month grows day by day. A customer added after the cut-off time starts the next day.
 
 ## Tech stack
 
@@ -41,7 +41,7 @@ The data is saved in `tiffin.db`. Delete this file to start again.
 mvn test
 ```
 
-The 13 tests cover the billing rules and the running app, including late skips and page access.
+The 15 tests cover the billing rules and the running app, including late skips and page access.
 
 ## How it is organised
 

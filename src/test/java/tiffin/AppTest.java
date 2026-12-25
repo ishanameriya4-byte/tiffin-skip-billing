@@ -2,6 +2,7 @@ package tiffin;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.CookieManager;
@@ -123,6 +124,28 @@ class AppTest {
             customer.post("/meals", "action", "skip", "date", date);
         }
         assertTrue(new SkipDao().datesFor(new UserDao().findByEmail("customer@example.com").id()).isEmpty());
+    }
+
+    @Test
+    void customerAddedAfterCutOffDoesNotPayForToday() throws Exception {
+        Browser provider = provider();
+        setTime(LocalTime.of(9, 0));
+        assertTrue(provider.get("/provider").body().contains("name=\"start\" min=\"" + TODAY.plusDays(1)));
+        for (LocalDate wrong : new LocalDate[] {TODAY, TODAY.minusDays(1), TODAY.plusYears(5)}) {
+            provider.post("/provider", "action", "add", "name", "Asha", "email", "a@example.com",
+                    "password", "password123", "price", "80", "start", wrong.toString());
+        }
+        assertEquals(null, new UserDao().findByEmail("a@example.com"));
+        provider.post("/provider", "action", "add", "name", "Asha", "email", "a@example.com",
+                "password", "password123", "price", "80", "start", TODAY.plusDays(1).toString());
+        assertEquals(TODAY.plusDays(1), new UserDao().findByEmail("a@example.com").startDate());
+        assertTrue(provider.get("/provider").body().contains("0 meals to cook"));
+    }
+
+    @Test
+    void secondCopyOnTheSamePortIsRefused() {
+        int port = tomcat.getConnector().getLocalPort();
+        assertThrows(IllegalStateException.class, () -> Main.start(port));
     }
 
     @Test

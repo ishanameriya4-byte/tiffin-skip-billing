@@ -11,12 +11,18 @@ public class BillingRules {
     /** A meal can be skipped until this time on the same day. */
     public static final LocalTime CUT_OFF = LocalTime.of(8, 0);
     public static final int MAX_DAYS_AHEAD = 30;
+    public static final int MAX_START_DAYS_AHEAD = 365;
 
     public record Bill(int mealsServed, int mealsSkipped, int amount) { }
 
     public static boolean canChange(LocalDate mealDate, LocalDateTime now) {
         return now.isBefore(mealDate.atTime(CUT_OFF))
                 && !mealDate.isAfter(now.toLocalDate().plusDays(MAX_DAYS_AHEAD));
+    }
+
+    /** The first day a new customer can get a meal: today, or tomorrow once the cut-off has passed. */
+    public static LocalDate firstOpenDay(LocalDateTime now) {
+        return lastFinalDay(now).plusDays(1);
     }
 
     /** The last day whose meal is final. Today counts only after the cut-off time. */

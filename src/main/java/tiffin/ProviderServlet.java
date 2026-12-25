@@ -65,9 +65,16 @@ public class ProviderServlet extends HttpServlet {
                 if (users.findByEmail(email) != null) {
                     throw new IllegalArgumentException("An account with this email already exists.");
                 }
-                LocalDate start = Web.date(request.getParameter("start"), today);
-                if (start.isBefore(today)) {
-                    throw new IllegalArgumentException("The start date can't be in the past.");
+                // After the cut-off, today's meal is final, so a new customer would pay for a meal they never got
+                LocalDate firstDay = BillingRules.firstOpenDay(Web.now());
+                LocalDate start = Web.date(request.getParameter("start"), firstDay);
+                if (start.isBefore(firstDay)) {
+                    throw new IllegalArgumentException(start.equals(today)
+                            ? "Today's cut-off time has passed. The first meal can be tomorrow."
+                            : "The first meal can't be in the past.");
+                }
+                if (start.isAfter(today.plusDays(BillingRules.MAX_START_DAYS_AHEAD))) {
+                    throw new IllegalArgumentException("The first meal must be within a year.");
                 }
                 users.addCustomer(Web.text(request, "name", "Name"), email, Web.newPassword(request),
                         Web.number(request, "price", "Price", 1, 1000), start);

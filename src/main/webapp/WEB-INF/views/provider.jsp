@@ -3,7 +3,7 @@
   List<?> rows = (List<?>) request.getAttribute("rows");
   LocalDate date = (LocalDate) request.getAttribute("date");
   YearMonth month = (YearMonth) request.getAttribute("month");
-  LocalDate today = Web.now().toLocalDate();
+  LocalDate firstDay = BillingRules.firstOpenDay(Web.now());
 %>
 <h1>Kitchen and bills</h1>
 <section class="panel">
@@ -44,7 +44,7 @@
     <label>Email <input type="email" name="email" maxlength="100" required></label>
     <label>Password for them <input name="password" minlength="8" maxlength="100" autocomplete="off" required></label>
     <label>Price per meal (&#8377;) <input type="number" name="price" min="1" max="1000" required></label>
-    <label>First meal <input type="date" name="start" min="<%= today %>" value="<%= today %>" required></label>
+    <label>First meal <input type="date" name="start" min="<%= firstDay %>" value="<%= firstDay %>" required></label>
   </div>
   <button name="action" value="add">Add customer</button>
 </form>
